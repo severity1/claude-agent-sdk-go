@@ -123,7 +123,8 @@ These contributor PRs merged after v0.8.0: #164-#169 on Oct 4 (in v0.9.0), #187 
 | - | `WithToolsPreset(preset)` | GO EXTRA |
 | - | `WithClaudeCodeTools()` | GO EXTRA |
 | `system_prompt` (string) | `WithSystemPrompt(prompt)` | PARITY |
-| `system_prompt` (preset, file, custom) | - | PENDING (README #22, #48; post-snapshot P45) |
+| `system_prompt` (file) | `WithSystemPromptFile(path)` | PARITY (Go returns an error before the CLI starts for an empty path, a missing file, or a combination with `WithSystemPrompt`) |
+| `system_prompt` (preset, custom) | - | PENDING (README #48; post-snapshot P45) |
 | - | `WithAppendSystemPrompt(prompt)` | GO EXTRA |
 | `model` | `WithModel(model)` | PARITY |
 | `fallback_model` | `WithFallbackModel(model)` | PARITY |

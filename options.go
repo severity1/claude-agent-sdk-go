@@ -185,6 +185,25 @@ func WithSystemPrompt(prompt string) Option {
 	}
 }
 
+// WithSystemPromptFile sets the path of a file that holds the system prompt
+// (--system-prompt-file). Use it for a prompt that is too long for the command
+// line, or that must not show in the process list. The file replaces the
+// default system prompt, as WithSystemPrompt does.
+//
+// The CLI reads the file when it starts, so keep the file until Client.Connect
+// returns, or, with Query, until the first message: Query starts the CLI on the
+// first call to Next. A relative path is resolved against the working directory
+// of the CLI (WithCwd).
+//
+// Query and Client.Connect return an error before the CLI starts when the path
+// is empty, when the file does not exist, or when WithSystemPrompt is also set.
+// WithAppendSystemPrompt can be combined with it.
+func WithSystemPromptFile(path string) Option {
+	return func(o *Options) {
+		o.SystemPromptFile = &path
+	}
+}
+
 // WithAppendSystemPrompt sets the append system prompt.
 func WithAppendSystemPrompt(prompt string) Option {
 	return func(o *Options) {

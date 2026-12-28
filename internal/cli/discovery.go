@@ -242,6 +242,9 @@ func addModelAndPromptFlags(cmd []string, options *shared.Options) []string {
 	if options.SystemPrompt != nil {
 		cmd = append(cmd, "--system-prompt", *options.SystemPrompt)
 	}
+	if options.SystemPromptFile != nil {
+		cmd = append(cmd, "--system-prompt-file="+*options.SystemPromptFile)
+	}
 	if options.AppendSystemPrompt != nil {
 		cmd = append(cmd, "--append-system-prompt", *options.AppendSystemPrompt)
 	}

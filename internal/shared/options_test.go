@@ -50,6 +50,7 @@ func TestOptionsDefaults(t *testing.T) {
 		check func() bool
 	}{
 		{"SystemPrompt", func() bool { return options.SystemPrompt == nil }},
+		{"SystemPromptFile", func() bool { return options.SystemPromptFile == nil }},
 		{"AppendSystemPrompt", func() bool { return options.AppendSystemPrompt == nil }},
 		{"Model", func() bool { return options.Model == nil }},
 		{"PermissionMode", func() bool { return options.PermissionMode == nil }},

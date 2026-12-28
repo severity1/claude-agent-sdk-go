@@ -23,6 +23,7 @@ cli/
 - `BuildCommand()`: Constructs CLI arguments from Options. Always emits `--input-format stream-json` (Python SDK PR #468 parity); never `--print` or `--agents` - prompts ride on stdin after the initialize handshake, and agents ride on the initialize control request
 - `addSessionFlags()`: Emits session flags. Optional-value flags use one token `--flag=value` so a dash-leading value stays bound to its flag: `--resume=`, `--resume-session-at=` (non-empty only), `--resume-drops-turn=` (non-nil, even if empty), `--setting-sources=` (non-nil; empty slice gives an empty value, nil gives no flag)
 - `addThinkingFlags()`: Emits `shared.ThinkingArgs(options.Thinking)` when `Thinking` is set. Otherwise emits `--max-thinking-tokens N` only when `MaxThinkingTokens > 0`
+- `addModelAndPromptFlags()`: Emits `--system-prompt <v>` or `--system-prompt-file=<path>` (one token); `prepareOptions()` in the root package rejects both together, an empty path and a missing file
 - `GetCLIVersion()`: Extracts and validates CLI version
 
 <!-- END AUTO-MANAGED -->
