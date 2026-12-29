@@ -931,6 +931,35 @@ func validateEmptyToolsFlag(t *testing.T, cmd []string) {
 	assertContainsArgs(t, cmd, "--tools", "")
 }
 
+// TestSystemPromptFileFlagSupport ports Python test_build_command_with_system_prompt_file.
+func TestSystemPromptFileFlagSupport(t *testing.T) {
+	tests := []struct {
+		name    string
+		options *shared.Options
+		want    []string
+	}{
+		{"file", &shared.Options{SystemPromptFile: stringPtr("/path/to/prompt.md")}, []string{"--system-prompt-file=/path/to/prompt.md"}},
+		{"path_with_spaces", &shared.Options{SystemPromptFile: stringPtr("/my prompts/a b.md")}, []string{"--system-prompt-file=/my prompts/a b.md"}},
+		{"dash_path_stays_bound_to_flag", &shared.Options{SystemPromptFile: stringPtr("--version")}, []string{"--system-prompt-file=--version"}},
+		{
+			"file_and_append",
+			&shared.Options{SystemPromptFile: stringPtr("prompt.md"), AppendSystemPrompt: stringPtr("Be concise.")},
+			[]string{"--system-prompt-file=prompt.md", "--append-system-prompt", "Be concise."},
+		},
+		{"prompt_string", &shared.Options{SystemPrompt: stringPtr("You are helpful")}, []string{"--system-prompt", "You are helpful"}},
+		{"unset", &shared.Options{}, nil},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := addModelAndPromptFlags(nil, test.options)
+			if !reflect.DeepEqual(got, test.want) {
+				t.Errorf("prompt flags = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 // TestSessionManagementFlagsSupport tests fork_session and setting_sources CLI flags
 func TestSessionManagementFlagsSupport(t *testing.T) {
 	tests := []struct {

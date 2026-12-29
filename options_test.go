@@ -137,6 +137,14 @@ func TestSystemPromptOptions(t *testing.T) {
 	appendOnlyOptions := NewOptions(WithAppendSystemPrompt("Only append prompt"))
 	assertOptionsAppendSystemPrompt(t, appendOnlyOptions, "Only append prompt")
 	assertOptionsSystemPromptNil(t, appendOnlyOptions)
+
+	// Test with a system prompt file and an append prompt
+	fileOptions := NewOptions(WithSystemPromptFile("/path/to/prompt.md"), WithAppendSystemPrompt(appendPrompt))
+	if fileOptions.SystemPromptFile == nil || *fileOptions.SystemPromptFile != "/path/to/prompt.md" {
+		t.Errorf("Expected SystemPromptFile = /path/to/prompt.md, got %v", fileOptions.SystemPromptFile)
+	}
+	assertOptionsAppendSystemPrompt(t, fileOptions, appendPrompt)
+	assertOptionsSystemPromptNil(t, fileOptions)
 }
 
 func TestSessionContinuationOptions(t *testing.T) {

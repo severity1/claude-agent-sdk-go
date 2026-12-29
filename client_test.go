@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
 	"runtime"
 	"strings"
@@ -3964,6 +3966,73 @@ func TestInvalidAgentFailsBeforeConnect(t *testing.T) {
 	assertErrorContains(t, "Client.Connect", err, wantErr)
 	if clientTransport.connected {
 		t.Error("Client.Connect connected the transport for an invalid agent")
+	}
+}
+
+// TestSystemPromptFile covers the paths that take options: Query,
+// QueryWithTransport and Client.Connect accept a prompt file, and reject a
+// conflicting, empty or missing one before they use the transport.
+func TestSystemPromptFile(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "prompt.md")
+	if err := os.WriteFile(file, []byte("You are helpful"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const conflict = "SystemPromptFile cannot be used with SystemPrompt"
+	tests := []struct {
+		name    string
+		opts    []Option
+		wantErr string
+	}{
+		{"file", []Option{WithSystemPromptFile(file)}, ""},
+		{"relative_to_cwd", []Option{WithSystemPromptFile("prompt.md"), WithCwd(dir)}, ""},
+		{"file_with_append", []Option{WithSystemPromptFile(file), WithAppendSystemPrompt("Be concise.")}, ""},
+		{"prompt_then_file", []Option{WithSystemPrompt("p"), WithSystemPromptFile(file)}, conflict},
+		{"file_then_prompt", []Option{WithSystemPromptFile(file), WithSystemPrompt("p")}, conflict},
+		{"file_and_empty_prompt", []Option{WithSystemPromptFile(file), WithSystemPrompt("")}, conflict},
+		{"empty_path", []Option{WithSystemPromptFile("")}, "SystemPromptFile must not be an empty path"},
+		{"missing_file", []Option{WithSystemPromptFile(filepath.Join(dir, "missing.md"))}, "cannot use system prompt file"},
+		{"missing_in_cwd", []Option{WithSystemPromptFile("missing.md"), WithCwd(dir)}, "cannot use system prompt file"},
+		{"directory", []Option{WithSystemPromptFile(dir)}, "system prompt file is a directory"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := setupClientTestContext(t, 5*time.Second)
+			defer cancel()
+
+			queryTransport := newQueryMockTransport()
+			iter, queryErr := QueryWithTransport(ctx, "hi", queryTransport, tt.opts...)
+			clientTransport := newClientMockTransport()
+			client := NewClientWithTransport(clientTransport, tt.opts...)
+			connectErr := client.Connect(ctx)
+
+			if tt.wantErr != "" {
+				_, err := Query(ctx, "hi", tt.opts...)
+				assertErrorContains(t, "Query", err, tt.wantErr)
+				assertErrorContains(t, "QueryWithTransport", queryErr, tt.wantErr)
+				assertErrorContains(t, "Client.Connect", connectErr, tt.wantErr)
+				if queryTransport.connected || clientTransport.connected {
+					t.Error("the transport was connected for invalid options")
+				}
+				return
+			}
+
+			if queryErr != nil || connectErr != nil {
+				t.Fatalf("QueryWithTransport error = %v, Client.Connect error = %v, want nil", queryErr, connectErr)
+			}
+			defer func() { _ = iter.Close() }()
+			defer func() { _ = client.Disconnect() }()
+			want := *NewOptions(tt.opts...).SystemPromptFile
+			for call, options := range map[string]*Options{
+				"QueryWithTransport": iter.(*queryIterator).options,
+				"Client.Connect":     client.(*ClientImpl).options,
+			} {
+				if options.SystemPromptFile == nil || *options.SystemPromptFile != want {
+					t.Errorf("%s: SystemPromptFile = %v, want %s", call, options.SystemPromptFile, want)
+				}
+				assertOptionsSystemPromptNil(t, options)
+			}
+		})
 	}
 }
 

@@ -229,7 +229,10 @@ type Options struct {
 	Betas []SdkBeta `json:"betas,omitempty"`
 
 	// System Prompts & Model
-	SystemPrompt       *string `json:"system_prompt,omitempty"`
+	SystemPrompt *string `json:"system_prompt,omitempty"`
+	// SystemPromptFile is the path of a file that holds the system prompt.
+	// It cannot be combined with SystemPrompt.
+	SystemPromptFile   *string `json:"system_prompt_file,omitempty"`
 	AppendSystemPrompt *string `json:"append_system_prompt,omitempty"`
 	Model              *string `json:"model,omitempty"`
 	FallbackModel      *string `json:"fallback_model,omitempty"`

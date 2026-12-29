@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -273,6 +274,10 @@ func prepareOptions(options *Options) error {
 		}
 	}
 
+	if err := validateSystemPromptFile(options); err != nil {
+		return err
+	}
+
 	if err := validateWindowsArgs(runtime.GOOS, options); err != nil {
 		return err
 	}
@@ -299,6 +304,35 @@ func prepareOptions(options *Options) error {
 		}
 	}
 
+	return nil
+}
+
+// validateSystemPromptFile rejects a prompt file that is combined with a prompt
+// string: some CLI versions exit with an error, others merge the two. It also
+// rejects an empty path, which the CLI ignores and runs with its default prompt.
+// A file that is missing is reported here, because the CLI exits before the
+// handshake and its reason does not reach the caller.
+func validateSystemPromptFile(options *Options) error {
+	if options.SystemPromptFile == nil {
+		return nil
+	}
+	if options.SystemPrompt != nil {
+		return fmt.Errorf("SystemPromptFile cannot be used with SystemPrompt: use one or the other")
+	}
+	if *options.SystemPromptFile == "" {
+		return fmt.Errorf("SystemPromptFile must not be an empty path")
+	}
+	path := *options.SystemPromptFile
+	if options.Cwd != nil && !filepath.IsAbs(path) {
+		path = filepath.Join(*options.Cwd, path) // the CLI runs in Cwd
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		return fmt.Errorf("cannot use system prompt file: %w", err)
+	}
+	if info.IsDir() {
+		return fmt.Errorf("system prompt file is a directory: %s", path)
+	}
 	return nil
 }
 

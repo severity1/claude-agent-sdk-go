@@ -730,6 +730,20 @@ func WithSystemPrompt(prompt string) Option
 claudecode.Query(ctx, prompt, claudecode.WithSystemPrompt("You are a senior Go developer"))
 ```
 
+#### `WithSystemPromptFile()`
+
+Set a custom system prompt from a file (`--system-prompt-file`). Use it for a prompt that is too long for the command line, or that must not show in the process list. The CLI reads the file when it starts, so keep the file until `Client.Connect` returns, or, with `Query`, until the first message (`Query` starts the CLI on the first call to `Next`). A relative path is resolved against the working directory of the CLI (`WithCwd()`).
+
+It can be combined with `WithAppendSystemPrompt()`. `Query` and `Client.Connect` return an error before the CLI starts when the path is empty, when the file does not exist, or when `WithSystemPrompt()` is also set.
+
+```go
+func WithSystemPromptFile(path string) Option
+```
+
+```go
+claudecode.Query(ctx, prompt, claudecode.WithSystemPromptFile("prompts/reviewer.md"))
+```
+
 #### `WithAppendSystemPrompt()`
 
 Append to the default system prompt.

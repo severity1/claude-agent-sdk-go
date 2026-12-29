@@ -311,6 +311,10 @@ claudecode.Query(ctx, prompt,
     claudecode.WithSystemPrompt("You are a senior Go developer"),
     claudecode.WithModel("claude-sonnet-4-5"),
     claudecode.WithMaxTurns(10))
+
+// Long system prompt: pass it as a file instead of on the command line
+claudecode.Query(ctx, prompt,
+    claudecode.WithSystemPromptFile("prompts/reviewer.md"))
 ```
 
 **Environment Variables** (new in v0.2.5):
